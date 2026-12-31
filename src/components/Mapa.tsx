@@ -29,13 +29,13 @@ export function Mapa({ i }: { i: Implemento }) {
           <div className="progresso"><i style={{ width: `${(100 * n) / posicoes.length}%` }} /></div>
           {faltam.length > 0 ? <>
             <p>Toque em um lugar vazio para cadastrar o pneu que está nele. Toque em um pneu para ver os dados.</p>
-            <div><button className="botao primario" onClick={() => setAberta(faltam[0]!.id)}>Cadastrar {faltam[0]!.nome.toLowerCase()}</button></div>
+            <div><button className="botao" onClick={() => setAberta(faltam[0]!.id)}>Cadastrar {faltam[0]!.nome.toLowerCase()}</button></div>
           </> : <p>Toque em um pneu para ver os dados.</p>}
         </section>
         {p && (pneu
           ? <Janela titulo={p.nome} aoFechar={() => setAberta(null)}><Resumo t={pneu} /></Janela>
           : p.usada
-            ? <Janela titulo={p.nome} aoFechar={() => setAberta(null)}><Vazia /></Janela>
+            ? <Janela titulo={p.nome} aoFechar={() => setAberta(null)}><Vazia i={i} p={p} /></Janela>
             : <Janela key={p.id} titulo={p.nome} aoFechar={() => setAberta(null)}>
                 <NovoPneu p={p} base={ultimo} proxima={proxima}
                   aoSalvar={(b, seguir) => { setUltimo(b); setAberta(seguir ? proxima!.id : null) }} />
@@ -45,7 +45,10 @@ export function Mapa({ i }: { i: Implemento }) {
   }}</Aguardar>
 }
 
-const Vazia = () => <p>Este lugar está vazio porque o pneu saiu ou mudou de posição.</p>
+const Vazia = ({ i, p }: { i: Implemento; p: Posicao }) => <>
+  <p>Este lugar está vazio porque o pneu saiu ou mudou de posição.</p>
+  {i.ativo && <div><Link className="botao primario" to={`/implementos/${i.id}/movimentar/entrada?posicao=${p.id}`}>Registrar entrada de pneu</Link></div>}
+</>
 
 function Resumo({ t }: { t: Pneu }) {
   return <>
@@ -54,7 +57,8 @@ function Resumo({ t }: { t: Pneu }) {
       ['Vida', vida(t.vida)], ['Banda', t.banda], ['DOT', t.dot], ['Série', t.serie],
       ['Última medição', t.ultima_medicao && data(t.ultima_medicao)],
     ]} />
-    <div className="acoes"><Link className="botao" to={`/pneus/${t.id}`}>Abrir ficha do pneu</Link></div>
+    <div className="acoes"><Link className="botao" to={`/pneus/${t.id}`}>Abrir ficha do pneu</Link>
+      {t.implemento_ativo && <Link className="botao" to={`/implementos/${t.implemento_id}/movimentar/troca?posicao=${t.posicao_id}`}>Trocar</Link>}</div>
   </>
 }
 

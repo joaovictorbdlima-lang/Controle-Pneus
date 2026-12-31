@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Engates } from '../components/Engates.tsx'
+import { Historico } from '../components/Historico.tsx'
 import { Mapa } from '../components/Mapa.tsx'
-import { Aguardar, Confirmar, Ficha, Placa } from '../components/ui.tsx'
+import { Aguardar, Confirmar, Ficha, Janela, Placa } from '../components/ui.tsx'
 import { useGravar, useImplemento } from '../lib/dados.ts'
 import { km, numero } from '../lib/formato.ts'
 import { contarPneus } from '../lib/layouts.ts'
 import type { Implemento } from '../lib/tipos.ts'
+import { EscolherTipo } from './Movimentar.tsx'
 
 export function PaginaImplemento() {
   const id = Number(useParams().id)
@@ -18,10 +20,12 @@ export function PaginaImplemento() {
   )
 }
 
-const ABAS = [['mapa', 'Mapa de pneus'], ['dados', 'Dados e engate']] as const
+const ABAS = [['mapa', 'Mapa de pneus'], ['historico', 'Histórico'], ['dados', 'Dados']] as const
 
 function Detalhe({ i }: { i: Implemento }) {
-  const [aba, setAba] = useState<(typeof ABAS)[number][0]>('mapa')
+  const [params, setParams] = useSearchParams()
+  const aba = ABAS.find(([v]) => v === params.get('aba'))?.[0] ?? 'mapa'
+  const [movimentando, setMovimentando] = useState(false)
   return <>
     <div>
       <Link className="voltar" to="/">‹ Frota</Link>
@@ -33,10 +37,12 @@ function Detalhe({ i }: { i: Implemento }) {
         </div>
       </div>
     </div>
+    {i.ativo && <div><button className="botao primario" onClick={() => setMovimentando(true)}>Registrar movimentação</button></div>}
     <div className="abas" role="tablist">
-      {ABAS.map(([v, r]) => <button key={v} role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{r}</button>)}
+      {ABAS.map(([v, r]) => <button key={v} role="tab" aria-selected={aba === v} onClick={() => setParams({ aba: v }, { replace: true })}>{r}</button>)}
     </div>
-    {aba === 'mapa' ? <Mapa i={i} /> : <Dados i={i} />}
+    {aba === 'mapa' ? <Mapa i={i} /> : aba === 'historico' ? <Historico implemento_id={i.id} /> : <Dados i={i} />}
+    {movimentando && <Janela titulo="Registrar movimentação" aoFechar={() => setMovimentando(false)}><EscolherTipo id={i.id} /></Janela>}
   </>
 }
 

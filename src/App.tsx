@@ -2,9 +2,12 @@ import { lazy, type ReactNode, Suspense, useEffect } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { modoDemo } from './lib/banco.ts'
 import { Ajustes } from './pages/Ajustes.tsx'
+import { Alertas, useAlertas } from './pages/Alertas.tsx'
 import { FormImplemento } from './pages/FormImplemento.tsx'
 import { Frota } from './pages/Frota.tsx'
+import { HistoricoGeral } from './pages/HistoricoGeral.tsx'
 import { PaginaImplemento } from './pages/Implemento.tsx'
+import { Movimentar } from './pages/Movimentar.tsx'
 import { PaginaPneu } from './pages/Pneu.tsx'
 import { Pneus } from './pages/Pneus.tsx'
 
@@ -19,6 +22,12 @@ const ICONES = {
   ajustes: icone('M4 7h9M17 7h3M4 17h3M11 17h9M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4'),
 }
 
+function TotalAlertas() {
+  const { criticos, atencao } = useAlertas()
+  const n = criticos.length + atencao.length
+  return n ? <b aria-label={`${n} com sulco baixo`}>{n}</b> : null
+}
+
 export function App() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
@@ -30,6 +39,8 @@ export function App() {
           <nav className="nav" aria-label="Principal">
             <NavLink to="/" end>{ICONES.frota}Frota</NavLink>
             <NavLink to="/pneus">{ICONES.pneus}Pneus</NavLink>
+            <NavLink to="/alertas">{ICONES.alertas}Alertas<TotalAlertas /></NavLink>
+            <NavLink to="/historico">{ICONES.historico}Histórico</NavLink>
             <NavLink to="/ajustes">{ICONES.ajustes}Ajustes</NavLink>
           </nav>
         </div></div>
@@ -41,6 +52,9 @@ export function App() {
           <Route path="/implementos/:id/editar" element={<FormImplemento key="editar" />} />
           <Route path="/pneus" element={<Pneus />} />
           <Route path="/pneus/:id" element={<PaginaPneu />} />
+          <Route path="/implementos/:id/movimentar/:tipo" element={<Movimentar />} />
+          <Route path="/alertas" element={<Alertas />} />
+          <Route path="/historico" element={<HistoricoGeral />} />
           <Route path="/ajustes" element={<Ajustes />} />
         </Routes>
       </Portao>

@@ -1,6 +1,8 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CamposPneu, lerCamposPneu } from '../components/CamposPneu.tsx'
+import { ForaDoVeiculo } from '../components/ForaDoVeiculo.tsx'
+import { Historico } from '../components/Historico.tsx'
 import { Aguardar, Confirmar, Erro, Ficha, Janela, Placa, Sulco } from '../components/ui.tsx'
 import { useGravar, usePneus } from '../lib/dados.ts'
 import { data, idPneu, nomePneu, SITUACAO, vida } from '../lib/formato.ts'
@@ -33,6 +35,8 @@ function Detalhe({ t }: { t: Pneu }) {
       <button className="botao" onClick={() => setJanela('editar')}>Corrigir dados</button>
       {!t.movimentado && <button className="link perigo" onClick={() => setJanela('excluir')}>Excluir</button>}
     </div>
+    <ForaDoVeiculo t={t} />
+    <section className="secao"><h2>Histórico</h2><Historico pneu_id={t.id} /></section>
     {janela === 'editar' && <Editar t={t} aoFechar={fechar} />}
     {janela === 'excluir' && <Confirmar titulo="Excluir pneu" acao="Excluir" ocupado={excluir.isPending} erro={excluir.error}
       texto="Use para apagar um cadastro errado. O lugar no mapa volta a ficar livre." aoFechar={fechar}
