@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { banco, type Consulta } from './banco.ts'
 import type { Configuracao, Engate, Implemento, Motorista, Movimentacao, Pneu, Posicao } from './tipos.ts'
 
-function useLer<T>(tabela: string, consulta?: Consulta) {
+export function useLer<T>(tabela: string, consulta?: Consulta) {
   return useQuery({
     queryKey: [tabela, consulta],
     queryFn: async () => (await banco()).ler<T>(tabela, consulta),
@@ -34,6 +34,7 @@ export function useGravar<P extends object, R = number>(funcao: string) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (p: P) => (await banco()).chamar<R>(funcao, p),
-    onSuccess: () => qc.invalidateQueries(),
+    // Sem esperar a recarga: ela pode desmontar o formulário antes de ele avisar que salvou.
+    onSuccess: () => { void qc.invalidateQueries() },
   })
 }

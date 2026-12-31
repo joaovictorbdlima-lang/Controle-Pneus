@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Engates } from '../components/Engates.tsx'
+import { Mapa } from '../components/Mapa.tsx'
 import { Aguardar, Confirmar, Ficha, Placa } from '../components/ui.tsx'
 import { useGravar, useImplemento } from '../lib/dados.ts'
 import { km, numero } from '../lib/formato.ts'
@@ -12,12 +13,15 @@ export function PaginaImplemento() {
   const q = useImplemento(id)
   return (
     <main>
-      <Aguardar q={[q]}>{() => q.data![0] ? <Detalhe i={q.data![0]} /> : <p>Implemento não encontrado. <Link to="/">Voltar para a frota</Link></p>}</Aguardar>
+      <Aguardar q={[q]}>{() => q.data![0] ? <Detalhe key={id} i={q.data![0]} /> : <p>Implemento não encontrado. <Link to="/">Voltar para a frota</Link></p>}</Aguardar>
     </main>
   )
 }
 
+const ABAS = [['mapa', 'Mapa de pneus'], ['dados', 'Dados e engate']] as const
+
 function Detalhe({ i }: { i: Implemento }) {
+  const [aba, setAba] = useState<(typeof ABAS)[number][0]>('mapa')
   return <>
     <div>
       <Link className="voltar" to="/">‹ Frota</Link>
@@ -29,7 +33,10 @@ function Detalhe({ i }: { i: Implemento }) {
         </div>
       </div>
     </div>
-    <Dados i={i} />
+    <div className="abas" role="tablist">
+      {ABAS.map(([v, r]) => <button key={v} role="tab" aria-selected={aba === v} onClick={() => setAba(v)}>{r}</button>)}
+    </div>
+    {aba === 'mapa' ? <Mapa i={i} /> : <Dados i={i} />}
   </>
 }
 
