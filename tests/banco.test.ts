@@ -19,7 +19,7 @@ const pneu = async (id: number) => (await linhas('select * from v_pneus where id
 const pos = async (impl: number, codigo: string) =>
   (await linhas('select id from posicoes where implemento_id = $1 and codigo = $2', [impl, codigo]))[0]!.id as number
 
-const carreta = { tipo: 'carreta', placa: 'abc-1d23', modelo: 'Tanque', km_atual: 1000, disposicao: '4 eixos',
+const carreta = { tipo: 'carreta', placa: 'abc-1d23', modelo: 'Tanque', disposicao: '4 eixos',
   eixos: ['duplo', 'duplo', 'duplo', 'duplo'], estepes: ['liso', 'borrachudo'] }
 const cavalo = { tipo: 'cavalo', placa: 'XYZ1234', modelo: 'R 450', km_atual: 5000, disposicao: '6x2',
   eixos: ['simples', 'duplo', 'duplo'], estepes: ['liso'], motorista: 'Carlos' }
@@ -105,7 +105,7 @@ test('entrada, medição, rodízio, troca e saída formam o histórico e podem s
     { pneu_id: b, destino_situacao: 'recapagem', sulco: 3 }, { pneu_id: c, destino_posicao_id: p1 },
   ], { km: 2300, data: '2026-02-04' })
   expect(await pneu(b)).toMatchObject({ situacao: 'recapagem', sulco_atual: 3, implemento_id: null })
-  expect((await linhas('select km_atual from implementos where id = $1', [id]))[0].km_atual).toBe(2300)
+  expect((await linhas('select km from v_movimentacoes where id = $1', [troca]))[0].km).toBeNull()
 
   const h = await linhas('select tipo, itens from v_movimentacoes where $1 = any(pneu_ids) order by id', [b])
   expect(h.map((x) => x.tipo)).toEqual(['cadastro', 'medicao', 'rodizio', 'troca'])
@@ -114,7 +114,6 @@ test('entrada, medição, rodízio, troca e saída formam o histórico e podem s
   await expect(rpc('desfazer_movimentacao', { id: troca - 3 })).rejects.toThrow(/mais novas/)
   await rpc('desfazer_movimentacao', { id: troca })
   expect(await pneu(b)).toMatchObject({ situacao: 'montado', posicao_codigo: '1EE', sulco_atual: 4 })
-  expect((await linhas('select km_atual from implementos where id = $1', [id]))[0].km_atual).toBe(2200)
 })
 
 test('recapagem soma uma vida, troca a banda e pode ser desfeita', async () => {
@@ -131,7 +130,7 @@ test('recusa movimentações incoerentes', async () => {
   const id = await rpc('salvar_implemento', carreta)
   const [p1, p2] = [await pos(id, '1EE'), await pos(id, '1DE')]
   const a = await rpc('cadastrar_pneu', novo('A', { posicao_id: p1 }))
-  const b = await rpc('cadastrar_pneu', novo('B', { posicao_id: p2 }))
+  await rpc('cadastrar_pneu', novo('B', { posicao_id: p2 }))
   const c = await rpc('cadastrar_pneu', novo('C'))
   await expect(mov('entrada', id, [{ pneu_id: c, destino_posicao_id: p1 }])).rejects.toThrow(/ocupada/)
   await expect(mov('rodizio', id, [{ pneu_id: a, destino_posicao_id: p2 }])).rejects.toThrow(/ocupada/)
@@ -140,10 +139,27 @@ test('recusa movimentações incoerentes', async () => {
   await expect(mov('medicao', id, [{ pneu_id: a, sulco: 9 }], { data: '2026-01-05' })).rejects.toThrow(/10\/01\/2026/)
   await expect(mov('medicao', id, [{ pneu_id: a, sulco: 9 }], { data: '2999-01-01' })).rejects.toThrow(/futuro/)
   await mov('medicao', id, [{ pneu_id: a, sulco: 9 }])
-  await expect(mov('medicao', id, [{ pneu_id: b, sulco: 9 }], { data: '2026-03-01', km: 1500 })).rejects.toThrow(/quilometragem/)
   await mov('saida', id, [{ pneu_id: a, destino_situacao: 'descartado' }], { data: '2026-03-01', km: 2500 })
   await expect(rpc('cadastrar_pneu', novo('D', { posicao_id: p1 }))).rejects.toThrow(/entrada/)
   await expect(mov('entrada', id, [{ pneu_id: a, destino_posicao_id: p1 }], { data: '2026-03-02', km: 2500 })).rejects.toThrow(/estoque/)
+})
+
+test('km só no cavalo: obrigatório, coerente entre datas e restaurado ao desfazer', async () => {
+  const id = await rpc('salvar_implemento', cavalo)
+  const kmAtual = async (x: number) => (await linhas('select km_atual from implementos where id = $1', [x]))[0].km_atual
+  const a = await rpc('cadastrar_pneu', novo('A', { posicao_id: await pos(id, '1E') }))
+  const b = await rpc('cadastrar_pneu', novo('B', { posicao_id: await pos(id, '1D') }))
+  await expect(mov('medicao', id, [{ pneu_id: a, sulco: 9 }], { km: null })).rejects.toThrow(/quilometragem/)
+  const m = await mov('medicao', id, [{ pneu_id: a, sulco: 9 }], { km: 6000 })
+  expect(await kmAtual(id)).toBe(6000)
+  await expect(mov('medicao', id, [{ pneu_id: b, sulco: 9 }], { data: '2026-03-01', km: 5500 })).rejects.toThrow(/quilometragem/)
+  await rpc('desfazer_movimentacao', { id: m })
+  expect(await kmAtual(id)).toBe(5000)
+
+  const r = await rpc('salvar_implemento', { ...carreta, km_atual: 999 })
+  const c = await rpc('cadastrar_pneu', novo('C', { posicao_id: await pos(r, '1EE') }))
+  await mov('medicao', r, [{ pneu_id: c, sulco: 9 }], { km: null })
+  expect(await kmAtual(r)).toBeNull()
 })
 
 test('só o administrador ativo lê e grava; visitante não acessa nada', async () => {

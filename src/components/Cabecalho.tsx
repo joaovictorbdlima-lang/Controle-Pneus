@@ -14,7 +14,7 @@ export function Cabecalho({ kmAtual }: { kmAtual?: number }) {
   return (
     <div className="campos">
       <Campo rotulo="Data"><input type="date" name="data" required defaultValue={hoje()} max={hoje()} /></Campo>
-      {kmAtual != null && <Campo rotulo="Km do implemento" dica={`Último: ${fkm(kmAtual)}`}
+      {kmAtual != null && <Campo rotulo="Km do cavalo" dica={`Último: ${fkm(kmAtual)}`}
         aviso={n != null && (n < kmAtual ? `Menor que o último (${fkm(kmAtual)})` : n > kmAtual + 50_000 ? `${fkm(n - kmAtual)} a mais que o último. Confira.` : '')}>
         <input name="km" required inputMode="numeric" autoComplete="off" value={k} onChange={(e) => setK(e.target.value)} />
       </Campo>}

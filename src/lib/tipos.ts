@@ -12,7 +12,7 @@ export interface Implemento {
   marca: string | null
   modelo: string
   ano: number | null
-  km_atual: number
+  km_atual: number | null // só no cavalo
   disposicao: string
   eixos: Rodado[]
   estepes: Estepe[]

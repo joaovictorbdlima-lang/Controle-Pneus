@@ -18,7 +18,7 @@ export async function semear(b: Banco) {
     disposicao: '6x4', eixos: ['simples', 'duplo', 'duplo'], estepes: ['liso'], motorista: 'Antônio Lima', numero_frota: '07',
   })
   const carreta = await b.chamar('salvar_implemento', {
-    tipo: 'carreta', placa: 'SGT2F08', marca: 'Randon', modelo: 'Tanque SR TQ', ano: 2020, km_atual: 305800,
+    tipo: 'carreta', placa: 'SGT2F08', marca: 'Randon', modelo: 'Tanque SR TQ', ano: 2020,
     disposicao: '4 eixos', eixos: ['duplo', 'duplo', 'duplo', 'duplo'], estepes: ['liso', 'borrachudo'],
     tipo_tanque: 'Combustível', capacidade_litros: 45000, numero_frota: '31',
   })
@@ -40,7 +40,7 @@ export async function semear(b: Banco) {
     }
     const montados = await b.ler<{ id: number; sulco_atual: number }>('v_pneus', { igual: { implemento_id: id } })
     await b.chamar('registrar_movimentacao', {
-      tipo: 'medicao', implemento_id: id, data: dia(6), km: id === cavalo ? 415120 : 308600, vistoriador: 'Zé Borracheiro',
+      tipo: 'medicao', implemento_id: id, data: dia(6), km: id === cavalo ? 415120 : null, vistoriador: 'Zé Borracheiro',
       itens: montados.map((t) => ({ pneu_id: t.id, sulco: Math.round((t.sulco_atual - 0.6) * 10) / 10 })),
     })
   }

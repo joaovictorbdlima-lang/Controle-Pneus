@@ -60,7 +60,7 @@ export function Aguardar(p: { q: { isPending: boolean; error: unknown; refetch: 
 export function Ficha({ itens }: { itens: [rotulo: string, valor: ReactNode, larga?: boolean][] }) {
   return (
     <dl className="ficha">
-      {itens.filter(([, v]) => v != null && v !== '').map(([r, v, larga]) => (
+      {itens.filter(([, v]) => v != null && v !== '' && v !== false).map(([r, v, larga]) => (
         <div key={r} className={larga ? 'larga' : ''}><dt>{r}</dt><dd>{v}</dd></div>
       ))}
     </dl>

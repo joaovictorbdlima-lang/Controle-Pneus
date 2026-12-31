@@ -41,9 +41,20 @@ export async function abrirDemo(): Promise<Banco> {
     },
   }
 
-  const pronto = await pg.query<{ ok: boolean }>(`select to_regclass('public.movimentacoes') is not null as ok`)
-  if (!pronto.rows[0]!.ok) {
-    const passos = [preparo, ...Object.keys(migracoes).sort().map((k) => migracoes[k])]
+  // Guarda o que já rodou, para atualizar demonstrações abertas antes sem perder os dados.
+  const nomes = Object.keys(migracoes).sort()
+  const { rows: [antes] } = await pg.query<{ base: boolean; registro: boolean }>(
+    `select to_regclass('public.movimentacoes') is not null as base, to_regclass('auth.migracoes_demo') is not null as registro`)
+  // As primeiras demonstrações não tinham registro: elas pararam na quarta migração.
+  const feitas = !antes!.base ? 0 : !antes!.registro ? 4
+    : (await pg.query<{ n: number }>('select n from auth.migracoes_demo')).rows[0]!.n
+  const registrar = `create table if not exists auth.migracoes_demo (n int);
+    delete from auth.migracoes_demo; insert into auth.migracoes_demo values (${nomes.length});`
+  const pendentes = nomes.slice(feitas).map((k) => migracoes[k])
+  if (antes!.base) {
+    if (pendentes.length) await pg.exec(`begin;${pendentes.join('\n')}\n${registrar}\ncommit;`)
+  } else {
+    const passos = [preparo, ...pendentes, registrar]
     passos.push(`insert into auth.users (id, email, raw_user_meta_data)
       values ('00000000-0000-0000-0000-000000000001', 'joao@demo', '{"nome":"João"}');`)
     await pg.exec(`begin;${passos.join('\n')}\ncommit;`)

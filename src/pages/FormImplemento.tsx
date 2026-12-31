@@ -120,7 +120,7 @@ function Formulario({ atual }: { atual?: Implemento }) {
             <h2>Dados</h2>
             <div className="campos tres">
               <Campo rotulo="Placa"><input name="placa" required maxLength={8} autoCapitalize="characters" autoComplete="off" defaultValue={atual?.placa} placeholder="ABC1D23" /></Campo>
-              <Campo rotulo="Quilometragem"><input name="km_atual" required inputMode="numeric" defaultValue={atual?.km_atual} /></Campo>
+              {tipo === 'cavalo' && <Campo rotulo="Quilometragem"><input name="km_atual" required inputMode="numeric" defaultValue={atual?.km_atual ?? ''} /></Campo>}
               <Campo rotulo="Marca"><input name="marca" defaultValue={atual?.marca ?? ''} placeholder={tipo === 'cavalo' ? 'Scania' : 'Randon'} /></Campo>
               <Campo rotulo="Modelo"><input name="modelo" required defaultValue={atual?.modelo} placeholder={tipo === 'cavalo' ? 'R 450' : 'Tanque'} /></Campo>
               <Campo rotulo="Ano"><input name="ano" inputMode="numeric" maxLength={4} defaultValue={atual?.ano ?? ''} /></Campo>

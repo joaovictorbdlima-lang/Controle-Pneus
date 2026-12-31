@@ -33,7 +33,7 @@ function Detalhe({ i }: { i: Implemento }) {
         <h1><Placa de={i.placa} t="grande" /></h1>
         <div>
           <strong>{[i.marca, i.modelo, i.ano].filter(Boolean).join(' ')}</strong>
-          <div className="suave">{i.tipo === 'cavalo' ? 'Cavalo' : 'Carreta'} {i.disposicao} · <span className="num">{km(i.km_atual)}</span>{!i.ativo && ' · inativo'}</div>
+          <div className="suave">{i.tipo === 'cavalo' ? 'Cavalo' : 'Carreta'} {i.disposicao}{i.tipo === 'cavalo' && <> · <span className="num">{km(i.km_atual)}</span></>}{!i.ativo && ' · inativo'}</div>
         </div>
       </div>
     </div>
@@ -56,7 +56,7 @@ function Dados({ i }: { i: Implemento }) {
       <h2>Dados</h2>
       <Ficha itens={[
         ['Motorista', i.motorista],
-        ['Quilometragem', km(i.km_atual)],
+        ['Quilometragem', i.tipo === 'cavalo' && km(i.km_atual)],
         ['Eixos', `${i.eixos.length} (${i.eixos.join(', ')})`],
         ['Pneus', `${contarPneus(i.eixos)} + ${i.estepes.length} ${i.estepes.length === 1 ? 'estepe' : 'estepes'}`],
         ['Tanque', i.tipo_tanque],

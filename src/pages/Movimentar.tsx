@@ -64,7 +64,7 @@ function Registro({ i, tipo, itens, children, bloqueio }: {
   return (
     <form onSubmit={enviar}>
       {children}
-      <Cabecalho kmAtual={i.km_atual} />
+      <Cabecalho kmAtual={i.tipo === 'cavalo' ? i.km_atual ?? 0 : undefined} />
       <Erro de={invalido || gravar.error} />
       <div className="acoes">
         <button className="botao primario" disabled={gravar.isPending || !!bloqueio}>{gravar.isPending ? 'Registrando…' : `Registrar ${TIPO_MOV[tipo].toLowerCase()}`}</button>

@@ -30,7 +30,7 @@ As regras (posição ocupada, km coerente, um pneu por lugar) ficam em funções
 - **motoristas**: ligados ao cavalo; no futuro, a um usuário.
 - **engates**: cavalo, carreta, início e fim. Trocar de cavalo encerra um engate e abre outro, sem perder o anterior.
 - **pneus**: marca, modelo, vida, sulco, DOT, fogo, banda e série, mais onde o pneu está agora.
-- **movimentacoes** e **movimentacao_itens**: data, km, quem vistoriou, origem, destino e sulco de cada pneu.
+- **movimentacoes** e **movimentacao_itens**: data, km (só no cavalo), quem vistoriou, origem, destino e sulco de cada pneu.
 - **configuracoes**: limites do alerta de sulco.
 - **perfis**: papel de cada usuário (`admin`, `borracheiro`, `motorista`) e se está liberado.
 
@@ -39,7 +39,7 @@ O SQL está em `supabase/migrations`. Na V1 só o administrador lê e grava.
 ## Colocar na nuvem
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Em **SQL Editor**, rode os quatro arquivos de `supabase/migrations`, um por vez, na ordem do nome.
+2. Em **SQL Editor**, rode os cinco arquivos de `supabase/migrations`, um por vez, na ordem do nome.
 3. Em **Authentication**, desative o cadastro de novos usuários. Depois crie o seu usuário, com e-mail e senha. **O primeiro usuário criado vira administrador.**
 4. No **SQL Editor**, ajuste o seu nome: `update perfis set nome = 'João';`
 5. Copie a URL do projeto e a chave **publicável** (`publishable` ou `anon`). Nunca use a chave `secret` ou `service_role` aqui.
@@ -53,5 +53,5 @@ Para rodar no computador com os dados da nuvem, copie `.env.example` para `.env.
 - **Mapa e entrada são coisas diferentes.** O mapa registra o pneu que já estava no veículo. Se o lugar já teve pneu, colocar outro é uma *entrada*.
 - **Desfazer** vale para a movimentação mais recente dos pneus envolvidos.
 - **O sulco** só se corrige na ficha antes da primeira movimentação. Depois, vem das medições.
-- **O km da carreta** é digitado à parte: não acompanha o km do cavalo.
-- **Passar um pneu de um veículo para outro** é uma saída para o estoque e uma entrada no outro, cada uma com o km do seu veículo.
+- **O km é só do cavalo.** A carreta não tem km no cadastro nem nas movimentações.
+- **Passar um pneu de um veículo para outro** é uma saída para o estoque e uma entrada no outro, em dois lançamentos.
