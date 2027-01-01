@@ -1,0 +1,187 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  color-scheme: light dark;
+  --fundo: light-dark(#fff, #111315);
+  --campo: light-dark(#f0f1f2, #1c1f22);
+  --linha: light-dark(#d5d8db, #34393e);
+  --tinta: light-dark(#17191c, #f1f2f3);
+  --suave: light-dark(#5a6068, #a3a9b0);
+  --azul: light-dark(#1f4fd8, #7d9dff);
+  --no-azul: light-dark(#fff, #0c1534);
+  --azul-claro: light-dark(#e6ecfd, #1d2747);
+  --borracha: light-dark(#1d2023, #4a5159);
+  --alerta: #f2b200;
+  --critico: light-dark(#c81e1e, #e5484d);
+  --critico-claro: light-dark(#fdeaea, #3a1a1c);
+  --chassi: light-dark(#e3e5e7, #25292d);
+  --chassi-2: light-dark(#cfd3d6, #343a40);
+}
+:root[data-theme='light'] { color-scheme: light }
+:root[data-theme='dark'] { color-scheme: dark }
+
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-padding-top: 72px }
+body {
+  margin: 0; background: var(--fundo); color: var(--tinta); overflow-x: clip;
+  font: 16px/1.45 'Archivo Variable', Archivo, system-ui, sans-serif;
+}
+h1, h2, h3, p, dl, dd, ul, ol, fieldset { margin: 0; padding: 0; border: 0 }
+ul, ol { list-style: none }
+h1 { font-size: 30px; line-height: 1.05; font-weight: 750; font-stretch: 110% }
+h2 { font-size: 19px; line-height: 1.2; font-weight: 700 }
+a { color: var(--azul) }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px }
+.suave { color: var(--suave) }
+.pequeno { font-size: 14px }
+.num { font-variant-numeric: tabular-nums }
+.carregando { padding: 48px 16px; text-align: center; color: var(--suave) }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* ---- estrutura */
+.topo { position: sticky; top: 0; z-index: 5; background: #17191c; color: #fff }
+.topo > div { max-width: 1160px; margin: auto; padding: 0 16px; height: 56px; display: flex; align-items: center; gap: 20px }
+.topo .marca { font-weight: 750; font-stretch: 112%; color: #fff; text-decoration: none; margin-right: auto }
+.nav { display: flex; gap: 4px }
+.nav a { color: #c9cdd1; text-decoration: none; padding: 10px 12px; font-weight: 550; display: flex; align-items: center; gap: 6px; border-radius: 6px }
+.nav a.active { color: #fff; box-shadow: inset 0 -3px #7d9dff; border-radius: 0 }
+.nav b { background: #e5484d; color: #fff; font-size: 13px; line-height: 20px; min-width: 20px; padding: 0 5px; border-radius: 10px; text-align: center }
+.nav svg { display: none }
+.faixa { background: var(--azul-claro); font-size: 14px; padding: 8px 16px; text-align: center }
+main { max-width: 1160px; margin: auto; padding: 24px 16px 96px; display: grid; gap: 24px }
+.cabeca { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between }
+.voltar { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; font-weight: 550 }
+@media (max-width: 700px) {
+  .nav { position: fixed; inset: auto 0 0; background: #17191c; justify-content: space-around; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); z-index: 5 }
+  .nav a { flex-direction: column; gap: 2px; font-size: 13px; padding: 6px 8px; position: relative; flex: 1 }
+  .nav a.active { box-shadow: inset 0 3px #7d9dff }
+  .nav svg { display: block; width: 22px; height: 22px }
+  .nav b { position: absolute; top: 2px; left: calc(50% + 6px) }
+}
+
+/* ---- controles */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px;
+  border: 1.5px solid var(--linha); border-radius: 8px; background: var(--fundo); color: var(--tinta);
+  font-weight: 650; text-decoration: none; cursor: pointer;
+}
+.botao:hover { border-color: var(--suave) }
+.botao.primario { background: var(--azul); border-color: var(--azul); color: var(--no-azul) }
+.botao.perigo { color: var(--critico); border-color: var(--critico) }
+.botao:disabled { opacity: .55; cursor: default }
+.link { border: 0; background: none; padding: 8px 0; min-height: 40px; color: var(--azul); font-weight: 600; cursor: pointer; text-align: left }
+.link.perigo { color: var(--critico) }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.campos .larga { grid-column: 1 / -1 }
+@media (min-width: 760px) { .campos.tres { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.campo { display: grid; gap: 5px; align-content: start }
+.campo > span { font-size: 14px; font-weight: 600 }
+.campo small { color: var(--suave); font-size: 13px }
+.campo small.aviso { color: var(--critico); font-weight: 600 }
+input:not([type='checkbox'], [type='radio']), select, textarea {
+  width: 100%; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--linha); border-radius: 8px; background: var(--fundo);
+}
+textarea { min-height: 84px; resize: vertical }
+.marcar { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer }
+.marcar input, .marcar input { width: 20px; height: 20px; accent-color: var(--azul); flex: none }
+.erro { background: var(--critico-claro); color: var(--critico); padding: 12px 14px; border-radius: 8px; font-weight: 600 }
+form { display: grid; gap: 24px }
+.secao { display: grid; gap: 14px }
+
+.abas { display: flex; gap: 4px; border-bottom: 1.5px solid var(--linha); overflow-x: auto }
+.abas button { flex: none; border: 0; background: none; padding: 12px 14px; font-weight: 600; color: var(--suave); cursor: pointer; white-space: nowrap }
+.abas button[aria-selected='true'], .abas button[aria-pressed='true'] { color: var(--tinta); box-shadow: inset 0 -3px var(--azul) }
+.busca { display: grid; gap: 12px }
+
+/* ---- placa e listas */
+.placa {
+  display: inline-block; font-weight: 750; font-stretch: 105%; letter-spacing: .02em; font-size: 20px; line-height: 1; white-space: nowrap;
+  padding: 9px 9px 6px; border: 2px solid var(--tinta); border-top: 7px solid light-dark(#1f4fd8, #4a6fe6); border-radius: 5px;
+}
+.placa.grande { font-size: 28px }
+.placa.mini { font-size: 14px; padding: 4px 6px 3px; border-width: 1.5px; border-top-width: 4px }
+.lista { border-top: 1.5px solid var(--tinta) }
+.lista > li { border-bottom: 1px solid var(--linha) }
+.linha { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 14px 4px; color: inherit; text-decoration: none; width: 100%; background: none; border: 0; text-align: left }
+a.linha:hover, button.linha:hover { background: var(--campo) }
+button.linha { cursor: pointer }
+.linha strong { font-weight: 650 }
+.linha .fim { text-align: right }
+.inativo { opacity: .6 }
+.selo { display: inline-block; padding: 3px 9px; border-radius: 5px; font-weight: 700; font-size: 14px; white-space: nowrap; background: var(--campo) }
+.selo.critico { background: var(--critico); color: #fff }
+.selo.alerta { background: var(--alerta); color: #17191c }
+.sulco { font-size: 24px; font-weight: 750; line-height: 1; white-space: nowrap }
+.sulco small { font-size: 13px; font-weight: 500 }
+.vazio { background: var(--campo); border-radius: 10px; padding: 32px 20px; display: grid; gap: 12px; justify-items: center; text-align: center }
+@media (max-width: 480px) { .linha { grid-template-columns: 112px minmax(0, 1fr) auto; gap: 6px 12px } .placa { font-size: 17px; padding: 8px 6px 5px } }
+
+.ficha { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px }
+.ficha dt { font-size: 14px; color: var(--suave) }
+.ficha dd { font-weight: 600; overflow-wrap: anywhere }
+.ficha .larga { grid-column: 1 / -1 }
+
+/* ---- escolha da disposição */
+.opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px }
+.opcao { border: 1.5px solid var(--linha); border-radius: 10px; background: var(--fundo); padding: 12px 8px; display: grid; gap: 6px; justify-items: center; align-content: end; cursor: pointer; font-weight: 650 }
+.opcao[aria-pressed='true'] { border-color: var(--azul); background: var(--azul-claro); box-shadow: 0 0 0 1px var(--azul) }
+.opcao svg { width: 56px }
+.opcao small { font-weight: 500; font-size: 13px; color: var(--suave) }
+.eixo-linha { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--linha) }
+.eixo-linha span { flex: 1; font-weight: 600 }
+.seg { display: inline-flex; border: 1.5px solid var(--linha); border-radius: 8px; overflow: hidden }
+.seg button { border: 0; background: none; min-height: 42px; padding: 0 14px; font-weight: 600; cursor: pointer }
+.seg button[aria-pressed='true'] { background: var(--azul); color: var(--no-azul) }
+.seg button:disabled { opacity: .4 }
+.seg output { min-width: 40px; display: grid; place-items: center; font-weight: 700 }
+
+/* ---- janela */
+dialog { border: 0; padding: 0; width: min(560px, 100%); max-height: 92dvh; border-radius: 14px; background: var(--fundo); color: var(--tinta) }
+dialog::backdrop { background: rgb(0 0 0 / .55) }
+dialog > div { padding: 20px 20px 24px; display: grid; gap: 20px }
+dialog header { display: flex; justify-content: space-between; align-items: start; gap: 12px }
+.fechar { border: 0; background: var(--campo); width: 40px; height: 40px; border-radius: 20px; font-size: 22px; line-height: 1; cursor: pointer; flex: none }
+@media (max-width: 600px) { dialog { margin: auto 0 0; max-width: 100%; border-radius: 14px 14px 0 0 } }
+
+/* ---- mapa */
+.duas { display: grid; gap: 28px }
+@media (min-width: 860px) { .duas { grid-template-columns: 400px minmax(0, 1fr); align-items: start } .duas > .fixo { position: sticky; top: 76px } }
+.mapa { background: var(--campo); border-radius: 12px; padding: 12px 6px }
+.mapa > svg { display: block; width: 100%; max-width: 380px; margin: auto; touch-action: manipulation }
+.mapa text { font-family: inherit; text-anchor: middle; fill: var(--tinta) }
+.pos { cursor: pointer; outline: none }
+.pos:focus-visible .corpo { stroke: var(--azul); stroke-width: 4 }
+.pos .corpo { fill: var(--borracha) }
+.pos text { fill: #fff; font-weight: 750 }
+.pos .fogo { font-weight: 500 }
+.pos .risco { stroke: #fff; opacity: .22; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none }
+.pos.alerta .corpo { fill: var(--alerta) } .pos.alerta text { fill: #17191c } .pos.alerta .risco { stroke: #17191c }
+.pos.critico .corpo { fill: var(--critico) }
+.pos.vazia .corpo { fill: var(--fundo); stroke: var(--suave); stroke-width: 1.5; stroke-dasharray: 5 4 }
+.pos.vazia text { fill: var(--suave) }
+.pos.parada { cursor: default } .pos.parada:not(.marcada) { opacity: .35 }
+.pos.marcada .corpo { stroke: var(--azul); stroke-width: 5; stroke-dasharray: none }
+.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 14px; padding: 8px 8px 0 }
+.legenda span { display: inline-flex; align-items: center; gap: 6px }
+.legenda i { width: 12px; height: 18px; border-radius: 3px; background: var(--borracha) }
+.legenda .alerta { background: var(--alerta) } .legenda .critico { background: var(--critico) }
+.legenda .vazia { background: none; border: 1.5px dashed var(--suave) }
+.progresso { height: 8px; background: var(--campo); border-radius: 4px; overflow: hidden }
+.progresso i { display: block; height: 100%; background: var(--azul) }
+
+/* ---- movimentações */
+.tipos { display: grid; gap: 10px }
+.tipos a { display: grid; gap: 2px; padding: 14px 16px; border: 1.5px solid var(--linha); border-radius: 10px; color: inherit; text-decoration: none }
+.tipos a:hover { border-color: var(--azul) }
+.tipos strong { font-size: 17px }
+.medir { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha) }
+.medir input { text-align: right; font-weight: 700 }
+.medir .aviso { grid-column: 1 / -1; color: var(--critico); font-size: 14px }
+.mov { padding: 16px 0; display: grid; gap: 8px }
+.mov header { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline }
+.mov header strong { font-size: 17px }
+.mov .item { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 4px 0 4px 12px; border-left: 3px solid var(--linha) }
+.mov summary { cursor: pointer; min-height: 36px; padding-top: 6px; font-weight: 600; color: var(--azul) }
+@media (prefers-reduced-motion: no-preference) { .botao, .opcao { transition: border-color .12s, background .12s } }
