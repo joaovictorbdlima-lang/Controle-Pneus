@@ -40,6 +40,7 @@ export interface Engate {
   engatado_em: string
   desengatado_em: string | null
   km_cavalo: number | null
+  km_cavalo_fim: number | null
 }
 
 export interface Posicao {

@@ -74,6 +74,23 @@ test('carreta troca de cavalo e mantém o histórico de engates', async () => {
   await expect(rpc('engatar', { cavalo_id: a, carreta_id: r, data: '2026-01-15' })).rejects.toThrow(/posterior/)
 })
 
+test('km do cavalo fica guardado no começo e no fim de cada engate', async () => {
+  const r = await rpc('salvar_implemento', carreta)
+  const a = await rpc('salvar_implemento', cavalo) // 5000 km
+  const b = await rpc('salvar_implemento', { ...cavalo, placa: 'XYZ9999' })
+  const r2 = await rpc('salvar_implemento', { ...carreta, placa: 'BBB1B11' })
+  await rpc('engatar', { cavalo_id: a, carreta_id: r, data: '2026-01-01', km_cavalo: 5000 })
+  const troca = { cavalo_id: b, carreta_id: r, data: '2026-02-01', km_cavalo: 6000 }
+  await expect(rpc('engatar', { ...troca, km_cavalo_anterior: 4000 })).rejects.toThrow(/menor/)
+  await rpc('engatar', { ...troca, km_cavalo_anterior: 7000 })
+  await rpc('engatar', { cavalo_id: b, carreta_id: r2, data: '2026-03-01', km_cavalo: 6500 })
+  const [ultimo] = await linhas('select id from engates where desengatado_em is null')
+  await expect(rpc('desengatar', { engate_id: ultimo.id, data: '2026-04-01', km_cavalo: 6400 })).rejects.toThrow(/menor/)
+  await rpc('desengatar', { engate_id: ultimo.id, data: '2026-04-01', km_cavalo: 8000 })
+  expect((await linhas('select * from v_engates order by id')).map((x) => [x.km_cavalo, x.km_cavalo_fim])).toEqual([[5000, 7000], [6000, 6500], [6500, 8000]])
+  expect((await linhas('select km_atual from implementos where id in ($1, $2) order by id', [a, b])).map((x) => x.km_atual)).toEqual([7000, 8000])
+})
+
 test('mapa: um pneu por posição, fogo único e correção do sulco antes de movimentar', async () => {
   const id = await rpc('salvar_implemento', carreta)
   const p = await pos(id, '1EE')

@@ -28,7 +28,7 @@ As regras (posição ocupada, km coerente, um pneu por lugar) ficam em funções
 - **implementos**: cavalos e carretas. Guarda a disposição (`eixos`: simples ou duplo, da frente para trás) e os `estepes`.
 - **posicoes**: cada lugar de pneu, gerado a partir da disposição. Ex.: `2EE` é eixo 2, esquerdo, externo.
 - **motoristas**: ligados ao cavalo; no futuro, a um usuário.
-- **engates**: cavalo, carreta, início e fim. Trocar de cavalo encerra um engate e abre outro, sem perder o anterior.
+- **engates**: cavalo, carreta, início e fim, com a data e o km do cavalo em cada ponta. Trocar de cavalo encerra um engate e abre outro, sem perder o anterior.
 - **pneus**: marca, modelo, vida, sulco, DOT, fogo, banda e série, mais onde o pneu está agora.
 - **movimentacoes** e **movimentacao_itens**: data, km (só no cavalo), quem vistoriou, origem, destino e sulco de cada pneu.
 - **configuracoes**: limites do alerta de sulco.
@@ -39,7 +39,7 @@ O SQL está em `supabase/migrations`. Na V1 só o administrador lê e grava.
 ## Colocar na nuvem
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Em **SQL Editor**, rode os cinco arquivos de `supabase/migrations`, um por vez, na ordem do nome.
+2. Em **SQL Editor**, rode os seis arquivos de `supabase/migrations`, um por vez, na ordem do nome.
 3. Em **Authentication**, desative o cadastro de novos usuários. Depois crie o seu usuário, com e-mail e senha. **O primeiro usuário criado vira administrador.**
 4. No **SQL Editor**, ajuste o seu nome: `update perfis set nome = 'João';`
 5. Copie a URL do projeto e a chave **publicável** (`publishable` ou `anon`). Nunca use a chave `secret` ou `service_role` aqui.
